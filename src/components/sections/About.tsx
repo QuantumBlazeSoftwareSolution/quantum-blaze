@@ -95,9 +95,10 @@ export function About() {
 
       // Stat counters
       document.querySelectorAll(".stat-counter").forEach((el) => {
-        const target = el.getAttribute("data-target") || "0";
-        const num = parseFloat(target.replace(/[^0-9.]/g, ""));
-        const suffix = target.replace(/[0-9.]/g, "");
+        const target = el.getAttribute("data-target") ?? "0";
+        const safeTarget = typeof target === "string" ? target : "0";
+        const num = parseFloat(safeTarget.replace(/[^0-9.]/g, "")) || 0;
+        const suffix = safeTarget.replace(/[0-9.]/g, "");
         const proxy = { val: 0 };
 
         gsap.to(proxy, {

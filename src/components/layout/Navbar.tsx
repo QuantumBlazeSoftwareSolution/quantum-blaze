@@ -8,7 +8,6 @@ import { ChevronDown } from "lucide-react";
 
 const navLinks = [
   { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
   { label: "Projects", href: "#projects" },
   { label: "Process", href: "#process" },
   ...(process.env.NEXT_PUBLIC_TEAM_SECTION === "true"
@@ -94,12 +93,64 @@ export function Navbar() {
             transition={{ delay: 0.3, staggerChildren: 0.05 }}
             className="hidden md:flex items-center gap-8"
           >
-            {navLinks.map((link, i) => (
+            <motion.button
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              onClick={() => scrollTo("#about")}
+              className="text-sm font-medium transition-colors duration-200 hover:text-sky-400 cursor-pointer"
+              style={{ color: "var(--text-muted)" }}
+            >
+              About
+            </motion.button>
+            
+            <div className="relative group flex items-center h-full py-1">
+              <button
+                className="text-sm font-medium transition-colors duration-200 hover:text-sky-400 cursor-pointer flex items-center gap-1"
+                style={{ color: "var(--text-muted)" }}
+              >
+                Services <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+              <div className="absolute top-[80%] left-0 mt-1 w-56 bg-slate-950/95 border border-slate-900 rounded-xl py-2 shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                <a
+                  href="/pos-system"
+                  className="block px-4 py-2 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors text-[13px] font-semibold"
+                >
+                  POS & Billing Systems
+                </a>
+                <a
+                  href="/mobile-apps"
+                  className="block px-4 py-2 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors text-[13px] font-semibold"
+                >
+                  Mobile App Development
+                </a>
+                <a
+                  href="/web-apps"
+                  className="block px-4 py-2 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors text-[13px] font-semibold"
+                >
+                  Web Applications
+                </a>
+                <a
+                  href="/websites"
+                  className="block px-4 py-2 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors text-[13px] font-semibold"
+                >
+                  Website Development
+                </a>
+                <a
+                  href="/saas-development"
+                  className="block px-4 py-2 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors text-[13px] font-semibold"
+                >
+                  Enterprise SaaS Solutions
+                </a>
+              </div>
+            </div>
+
+            {navLinks.filter(link => link.label !== "About").map((link, i) => (
               <motion.button
                 key={link.label}
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + i * 0.05 }}
+                transition={{ delay: 0.35 + i * 0.05 }}
                 onClick={() => scrollTo(link.href)}
                 className="text-sm font-medium transition-colors duration-200 hover:text-sky-400 cursor-pointer"
                 style={{ color: "var(--text-muted)" }}
@@ -179,7 +230,53 @@ export function Navbar() {
             transition={{ duration: 0.3 }}
             className="fixed inset-x-0 top-[60px] z-40 glass border-b border-sky-500/10 p-8 flex flex-col gap-6 shadow-2xl"
           >
-            {navLinks.map((link) => (
+            <button
+              onClick={() => scrollTo("#about")}
+              className="text-left py-2 border-b border-sky-500/10 text-base font-medium text-sky-100 hover:text-sky-400 transition-colors cursor-pointer"
+            >
+              About
+            </button>
+            <div className="py-2 border-b border-sky-500/10 flex flex-col gap-3">
+              <span className="text-base font-medium text-sky-100">Services</span>
+              <div className="flex flex-col gap-2 pl-4">
+                <a
+                  href="/pos-system"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-left text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors block"
+                >
+                  POS & Billing Systems
+                </a>
+                <a
+                  href="/mobile-apps"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-left text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors block"
+                >
+                  Mobile App Development
+                </a>
+                <a
+                  href="/web-apps"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-left text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors block"
+                >
+                  Web Applications
+                </a>
+                <a
+                  href="/websites"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-left text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors block"
+                >
+                  Website Development
+                </a>
+                <a
+                  href="/saas-development"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-left text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors block"
+                >
+                  Enterprise SaaS Solutions
+                </a>
+              </div>
+            </div>
+            {navLinks.filter(link => link.label !== "About").map((link) => (
               <button
                 key={link.label}
                 onClick={() => scrollTo(link.href)}

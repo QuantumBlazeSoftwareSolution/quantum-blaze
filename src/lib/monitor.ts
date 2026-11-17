@@ -18,7 +18,24 @@ export const sendMonitorAlert = async (
   let formattedDetails = "";
   if (details) {
     try {
-      formattedDetails = `\n\n*Details:*\n\`\`\`json\n${JSON.stringify(details, null, 2)}\n\`\`\``;
+      // Extract common fields for cleaner reading at a glance
+      const { url, userAgent, screen, digest, name, stack, ...rest } = details;
+      const metaLines: string[] = [];
+      if (url) metaLines.push(`🔗 *URL:* ${url}`);
+      if (userAgent) metaLines.push(`📱 *Device/Browser:* \`${userAgent}\``);
+      if (screen) metaLines.push(`📐 *Screen:* \`${screen}\``);
+      if (name) metaLines.push(`🏷 *Type:* \`${name}\``);
+      if (digest) metaLines.push(`🔑 *Digest:* \`${digest}\``);
+
+      const headerBlock = metaLines.length > 0 ? `\n\n${metaLines.join("\n")}` : "";
+
+      const remainingDetails = { ...rest, ...(stack ? { stack } : {}) };
+      const codeBlock =
+        Object.keys(remainingDetails).length > 0
+          ? `\n\n*Technical Details:*\n\`\`\`json\n${JSON.stringify(remainingDetails, null, 2).slice(0, 2500)}\n\`\`\``
+          : "";
+
+      formattedDetails = `${headerBlock}${codeBlock}`;
     } catch (e) {
       formattedDetails = `\n\n*Details:*\n${String(details)}`;
     }

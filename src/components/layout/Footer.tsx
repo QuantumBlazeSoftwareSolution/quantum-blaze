@@ -12,11 +12,11 @@ const footerLinks = {
     { label: "Blog", href: "/blog" },
   ],
   Services: [
-    { label: "Enterprise SaaS", href: "/#services" },
-    { label: "Mobile Apps", href: "/#services" },
-    { label: "Web Apps", href: "/#services" },
-    { label: "UI/UX Design", href: "/#services" },
-    { label: "Cloud & DevOps", href: "/#services" },
+    { label: "POS & Billing Systems", href: "/pos-system" },
+    { label: "Mobile App Development", href: "/mobile-apps" },
+    { label: "Web Applications", href: "/web-apps" },
+    { label: "Website Development", href: "/websites" },
+    { label: "Enterprise SaaS Solutions", href: "/saas-development" },
   ],
   Contact: [
     {

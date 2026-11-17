@@ -80,9 +80,10 @@ export function BlogPostContent({ blog, relatedPosts }: BlogPostContentProps) {
   };
 
   // Helper to parse content with sections to styled JSX
-  const renderContent = (text: string) => {
+  const renderContent = (text?: string) => {
+    if (!text || typeof text !== "string") return null;
     return text.split("\n\n").map((paragraph, index) => {
-      const trimmed = paragraph.trim();
+      const trimmed = paragraph ? paragraph.trim() : "";
       if (!trimmed) return null;
 
       // Handle headings
@@ -92,7 +93,7 @@ export function BlogPostContent({ blog, relatedPosts }: BlogPostContentProps) {
             key={index}
             className="text-xl sm:text-2xl font-bold text-white font-grotesk tracking-tight mt-8 mb-4"
           >
-            {trimmed.replace("###", "").trim()}
+            {(trimmed.replace("###", "") ?? "").trim()}
           </h3>
         );
       }
@@ -102,7 +103,7 @@ export function BlogPostContent({ blog, relatedPosts }: BlogPostContentProps) {
             key={index}
             className="text-2xl sm:text-3xl font-bold text-white font-grotesk tracking-tight mt-10 mb-4"
           >
-            {trimmed.replace("##", "").trim()}
+            {(trimmed.replace("##", "") ?? "").trim()}
           </h2>
         );
       }
@@ -116,7 +117,7 @@ export function BlogPostContent({ blog, relatedPosts }: BlogPostContentProps) {
             className="list-disc list-inside space-y-2 text-slate-300 text-sm sm:text-base leading-relaxed my-4 pl-4 font-sans"
           >
             {items.map((item, i) => (
-              <li key={i}>{item.replace(/^[\*\-]\s/, "").trim()}</li>
+              <li key={i}>{((item ?? "").replace(/^[\*\-]\s/, "") ?? "").trim()}</li>
             ))}
           </ul>
         );

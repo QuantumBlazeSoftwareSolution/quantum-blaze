@@ -12,10 +12,22 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to the monitoring bot via Server Action
+    // Log the error to the monitoring bot via Server Action with diagnostic context
+    const currentUrl =
+      typeof window !== "undefined" ? window.location.href : "unknown";
+    const userAgent =
+      typeof navigator !== "undefined" ? navigator.userAgent : "unknown";
+    const screenInfo =
+      typeof window !== "undefined"
+        ? `${window.innerWidth}x${window.innerHeight}`
+        : "unknown";
+
     reportErrorAction(error.message, {
       name: error.name,
       digest: error.digest,
+      url: currentUrl,
+      userAgent,
+      screen: screenInfo,
       stack: error.stack,
     });
   }, [error.message, error.name, error.digest, error.stack]);
