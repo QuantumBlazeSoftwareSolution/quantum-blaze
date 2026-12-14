@@ -27,6 +27,7 @@ const FRIENDLY_ERROR =
 type Form = {
   name: string;
   email: string;
+  phone: string;
   projectType: string;
   budget: string;
   message: string;
@@ -34,6 +35,7 @@ type Form = {
 const empty: Form = {
   name: "",
   email: "",
+  phone: "",
   projectType: "",
   budget: "",
   message: "",
@@ -63,6 +65,7 @@ export function StoryContact() {
       );
       const result = await sendContactEmail({
         ...form,
+        phone: form.phone.trim() || undefined,
         projectType: form.projectType || "Not specified",
         budget: form.budget || "Not specified",
       });
@@ -256,6 +259,28 @@ export function StoryContact() {
                     style={fieldStyle}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="c-phone"
+                  className={label}
+                  style={{ color: "var(--s-text)" }}
+                >
+                  Contact number{" "}
+                  <span style={{ color: "var(--s-muted)" }}>(optional)</span>
+                </label>
+                <input
+                  id="c-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+94 7X XXX XXXX"
+                  value={form.phone}
+                  onChange={update}
+                  className={field}
+                  style={fieldStyle}
+                />
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">

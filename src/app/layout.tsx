@@ -69,6 +69,7 @@ export const metadata: Metadata = {
 
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { ScrollToTop } from "@/components/providers/ScrollToTop";
+import { Snowfall } from "@/components/snowfall";
 
 export default function RootLayout({
   children,
@@ -103,6 +104,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <Snowfall />
         <ScrollToTop />
         <Analytics />
         <script

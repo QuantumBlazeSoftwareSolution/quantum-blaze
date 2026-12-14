@@ -7,11 +7,12 @@ import { CustomerEmailTemplate } from "@/components/email-templates/CustomerAuto
 export async function sendContactEmail(formData: {
   name: string;
   email: string;
+  phone?: string;
   projectType: string;
   budget: string;
   message: string;
 }) {
-  const { name, email, projectType, budget, message } = formData;
+  const { name, email, phone, projectType, budget, message } = formData;
   console.log("Contact Action: Started for", name);
 
   // Create transporter
@@ -30,7 +31,7 @@ export async function sendContactEmail(formData: {
     // 1. Send Email to Admin
     console.log("Contact Action: Sending admin email...");
     const adminEmailHtml = renderToStaticMarkup(
-      AdminEmailTemplate({ name, email, projectType, budget, message })
+      AdminEmailTemplate({ name, email, phone, projectType, budget, message })
     );
 
     await transporter.sendMail({
@@ -71,6 +72,7 @@ export async function sendContactEmail(formData: {
           body: JSON.stringify({
             name,
             email,
+            phone: phone || "",
             projectType,
             budget,
             message,
@@ -105,7 +107,7 @@ export async function sendContactEmail(formData: {
 🚀 *New Lead: Quantum Blaze*
 
 👤 *Name:* ${name}
-📧 *Email:* ${email}
+📧 *Email:* ${email}${phone ? `\n📞 *Phone:* ${phone}` : ""}
 💼 *Service:* ${projectType}
 💰 *Budget:* ${budget}
 

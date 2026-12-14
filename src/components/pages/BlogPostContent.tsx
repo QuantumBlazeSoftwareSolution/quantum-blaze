@@ -1,20 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { useLenis } from "@/hooks/useLenis";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  Mail,
-  CheckCircle2,
-  Sparkles,
-} from "lucide-react";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
+import { StoryNav } from "@/components/story/StoryNav";
+import { StoryFooter } from "@/components/story/StoryFooter";
 import { type BlogPost } from "@/lib/blogs";
 
 interface BlogPostContentProps {
@@ -23,111 +13,91 @@ interface BlogPostContentProps {
 }
 
 export function BlogPostContent({ blog, relatedPosts }: BlogPostContentProps) {
-  useLenis();
   const [language, setLanguage] = useState<"en" | "si">("en");
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [email, setEmail] = useState("");
-  const [subscribeStatus, setSubscribeStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
 
-  // Load language from localStorage after mount to avoid hydration mismatch
   useEffect(() => {
-    window.scrollTo(0, 0);
-    const savedLang = localStorage.getItem("blog_lang") as "en" | "si";
-    if (savedLang === "en" || savedLang === "si") {
-      setLanguage(savedLang);
+    const saved = localStorage.getItem("blog_lang");
+    if (saved === "en" || saved === "si") {
+      setLanguage(saved);
     }
 
     const handleScroll = () => {
-      const totalScroll =
+      const total =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        setScrollProgress(window.scrollY / totalScroll);
+      if (total > 0) {
+        setScrollProgress(window.scrollY / total);
       }
     };
-
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleLanguageChange = (lang: "en" | "si") => {
     setLanguage(lang);
-    localStorage.setItem("blog_lang", lang);
+    try {
+      localStorage.setItem("blog_lang", lang);
+    } catch {
+      // ignore storage errors
+    }
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-    setSubscribeStatus("loading");
-    setTimeout(() => {
-      setSubscribeStatus("success");
-      setEmail("");
-    }, 1200);
-  };
-
-  // English static page UI
-  const t = {
-    backBtn: "Back to articles",
-    recommendedTitle: "Recommended Articles",
-    newsletterBadge: "Subscribe to Quantum Insights",
-    newsletterTitle: "Get articles like this delivered to your inbox",
-    newsletterDesc:
-      "Join our newsletter list. We send one highly curated post every month. Zero spam, only pure engineering value.",
-    emailPlaceholder: "Enter your work email",
-    btnSubscribe: "Subscribe",
-    successSubscribed: "Successfully subscribed!",
-  };
-
-  // Helper to parse content with sections to styled JSX
   const renderContent = (text?: string) => {
     if (!text || typeof text !== "string") return null;
     return text.split("\n\n").map((paragraph, index) => {
-      const trimmed = paragraph ? paragraph.trim() : "";
+      const trimmed = paragraph.trim();
       if (!trimmed) return null;
 
-      // Handle headings
       if (trimmed.startsWith("###")) {
         return (
           <h3
             key={index}
-            className="text-xl sm:text-2xl font-bold text-white font-grotesk tracking-tight mt-8 mb-4"
+            className="mt-10 mb-4 text-xl font-semibold tracking-tight sm:text-2xl"
+            style={{
+              fontFamily: "var(--font-grotesk)",
+              color: "var(--s-text)",
+            }}
           >
-            {(trimmed.replace("###", "") ?? "").trim()}
+            {trimmed.replace("###", "").trim()}
           </h3>
         );
       }
+
       if (trimmed.startsWith("##")) {
         return (
           <h2
             key={index}
-            className="text-2xl sm:text-3xl font-bold text-white font-grotesk tracking-tight mt-10 mb-4"
+            className="mt-12 mb-4 text-2xl font-semibold tracking-tight sm:text-3xl"
+            style={{
+              fontFamily: "var(--font-grotesk)",
+              color: "var(--s-text)",
+            }}
           >
-            {(trimmed.replace("##", "") ?? "").trim()}
+            {trimmed.replace("##", "").trim()}
           </h2>
         );
       }
 
-      // Handle bullet points
       if (trimmed.startsWith("* ") || trimmed.startsWith("- ")) {
         const items = trimmed.split(/\n[\*\-]\s/);
         return (
           <ul
             key={index}
-            className="list-disc list-inside space-y-2 text-slate-300 text-sm sm:text-base leading-relaxed my-4 pl-4 font-sans"
+            className="my-5 list-disc space-y-2.5 pl-6 text-base leading-relaxed"
+            style={{ color: "var(--s-text-2)" }}
           >
             {items.map((item, i) => (
-              <li key={i}>{((item ?? "").replace(/^[\*\-]\s/, "") ?? "").trim()}</li>
+              <li key={i}>{item.replace(/^[\*\-]\s/, "").trim()}</li>
             ))}
           </ul>
         );
       }
 
-      // Regular paragraph
       return (
         <p
           key={index}
-          className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 font-sans"
+          className="mb-6 text-base leading-relaxed sm:text-[1.0625rem]"
+          style={{ color: "var(--s-text-2)" }}
         >
           {trimmed}
         </p>
@@ -136,223 +106,196 @@ export function BlogPostContent({ blog, relatedPosts }: BlogPostContentProps) {
   };
 
   return (
-    <main className="relative min-h-screen bg-[#050B14] overflow-hidden">
-      {/* Scroll Progress Bar */}
+    <div className="story min-h-screen">
+      {/* Reading progress */}
       <div
-        className="fixed top-0 left-0 right-0 h-1 bg-sky-400 z-50 origin-left transition-transform duration-100"
+        className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-sky-400 transition-transform duration-100"
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
 
-      <Navbar />
+      <StoryNav />
 
-      {/* Background Ambient Glow */}
-      <div
-        className="absolute top-0 left-0 w-full h-[500px] pointer-events-none opacity-15"
-        style={{
-          background:
-            "radial-gradient(circle at 50% -10%, #38bdf8 0%, transparent 60%)",
-          filter: "blur(120px)",
-        }}
-      />
-
-      <article className="relative pt-32 pb-20">
-        <div className="container-narrow relative z-10">
-          {/* Back Navigation & Language Switcher */}
-          <div className="flex items-center justify-between gap-6 mb-8">
+      {/* Dark Article Header */}
+      <section className="story-dark relative overflow-hidden bg-[#050B14] px-6 pt-36 pb-16 text-white md:px-10 md:pt-44 md:pb-20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(55% 45% at 50% 25%, rgba(56,189,248,0.12), transparent 70%)",
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-3xl">
+          <div className="flex items-center justify-between gap-4">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-sky-400 transition-colors uppercase tracking-wider animate-pulse-slow"
+              className="inline-flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
             >
-              <ArrowLeft size={14} /> {t.backBtn}
+              <ArrowLeft size={15} aria-hidden /> Back to articles
             </Link>
 
-            {/* Language Switcher Switch */}
-            <div className="flex items-center border border-sky-400/10 rounded-xl p-1 bg-slate-950/40 w-fit">
-              <button
-                onClick={() => handleLanguageChange("en")}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all duration-300 cursor-pointer ${
-                  language === "en"
-                    ? "bg-sky-400 text-slate-950 shadow-[0_0_10px_rgba(56,189,248,0.2)]"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                EN
-              </button>
-              <button
-                onClick={() => handleLanguageChange("si")}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all duration-300 cursor-pointer ${
-                  language === "si"
-                    ? "bg-sky-400 text-slate-950 shadow-[0_0_10px_rgba(56,189,248,0.2)]"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                සිං
-              </button>
+            <div className="inline-flex rounded-lg border border-white/15 bg-white/5 p-1">
+              {(["en", "si"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => handleLanguageChange(lang)}
+                  className={`rounded-md px-3 py-1 text-xs font-medium uppercase transition-colors ${
+                    language === lang
+                      ? "bg-[#0e324a] text-white"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  {lang === "en" ? "EN" : "සිං"}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Post Header info */}
-          <div className="space-y-6 mb-10">
-            <span className="inline-block px-3.5 py-1.5 rounded-md bg-sky-500/10 border border-sky-400/25 text-sky-400 text-xs font-bold uppercase tracking-wider">
-              {blog.category}
-            </span>
+          <p className="mt-8 text-xs font-medium uppercase tracking-[0.2em] text-slate-300">
+            {blog.category}
+          </p>
+          <h1
+            className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.1]"
+            style={{ fontFamily: "var(--font-grotesk)" }}
+          >
+            {blog.title[language]}
+          </h1>
 
-            <h1 className="text-white text-3xl sm:text-4xl md:text-5xl font-bold font-grotesk tracking-tight leading-tight">
-              {blog.title[language]}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-sky-400/10">
-              {/* Author */}
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full overflow-hidden border border-sky-400/20 bg-slate-900">
-                  <img
-                    src={blog.author.image}
-                    alt={blog.author.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        `https://api.dicebear.com/7.x/initials/svg?seed=${blog.author.name}`;
-                    }}
-                  />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white leading-tight">
-                    {blog.author.name}
-                  </p>
-                  <p className="text-xs text-slate-500">{blog.author.role}</p>
-                </div>
-              </div>
-
-              {/* Date / Reading Time */}
-              <div className="flex items-center gap-4 text-xs text-slate-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-600 hidden sm:inline" />
-                <span className="flex items-center gap-1">
-                  <Calendar size={13} /> {blog.date}
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
-                <span className="flex items-center gap-1">
-                  <Clock size={13} /> {blog.readTime}
-                </span>
+          <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6">
+            <div className="flex items-center gap-3">
+              <img
+                src={blog.author.image}
+                alt={blog.author.name}
+                className="h-10 w-10 rounded-full border border-white/15 object-cover"
+              />
+              <div>
+                <p className="text-sm font-medium text-white">
+                  {blog.author.name}
+                </p>
+                <p className="text-xs text-slate-400">{blog.author.role}</p>
               </div>
             </div>
+            <div className="flex items-center gap-4 text-xs text-slate-300">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar size={13} aria-hidden /> {blog.date}
+              </span>
+              <span aria-hidden>·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={13} aria-hidden /> {blog.readTime}
+              </span>
+            </div>
           </div>
+        </div>
+      </section>
 
-          {/* Hero Image */}
-          <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden mb-12 border border-sky-400/10 bg-slate-900/50">
+      {/* Light Theme Article Body */}
+      <main className="py-16 md:py-24" style={{ background: "var(--s-bg)" }}>
+        <article className="mx-auto max-w-3xl px-6 md:px-10">
+          <div
+            className="mb-12 aspect-[16/9] w-full overflow-hidden rounded-2xl border"
+            style={{
+              background: "var(--s-surface-2)",
+              borderColor: "var(--s-border)",
+            }}
+          >
             <img
               src={blog.coverImage}
               alt={blog.title[language]}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           </div>
 
-          {/* Content Body */}
-          <div className="prose prose-invert max-w-none mb-20">
-            {renderContent(blog.content[language])}
-          </div>
+          <div>{renderContent(blog.content[language])}</div>
 
-          {/* Bottom Newsletter Card */}
-          <div className="border-t border-b border-sky-400/10 py-12 mb-20 relative">
-            <div
-              className="absolute inset-0 pointer-events-none opacity-10"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, #38bdf8 0%, transparent 60%)",
-                filter: "blur(60px)",
-              }}
-            />
-            <div className="max-w-xl mx-auto text-center space-y-6">
-              <div className="inline-flex items-center gap-2 bg-sky-500/10 border border-sky-400/20 text-sky-400 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                <Sparkles size={11} /> {t.newsletterBadge}
-              </div>
-              <h3 className="text-white text-xl sm:text-2xl font-bold font-grotesk tracking-tight">
-                {t.newsletterTitle}
-              </h3>
-              <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-                {t.newsletterDesc}
+          {/* Consultation CTA */}
+          <div
+            className="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border p-8 md:flex-row md:items-center"
+            style={{
+              background: "var(--s-surface)",
+              borderColor: "var(--s-border)",
+            }}
+          >
+            <div>
+              <h2
+                className="text-xl font-semibold tracking-tight"
+                style={{
+                  fontFamily: "var(--font-grotesk)",
+                  color: "var(--s-text)",
+                }}
+              >
+                Building a system like this?
+              </h2>
+              <p
+                className="mt-1.5 text-sm"
+                style={{ color: "var(--s-text-2)" }}
+              >
+                Book a free discovery call with our engineering team.
               </p>
-
-              {subscribeStatus === "success" ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="p-6 bg-sky-500/5 border border-sky-400/20 rounded-xl"
-                >
-                  <CheckCircle2
-                    size={28}
-                    className="text-sky-400 mx-auto mb-2"
-                  />
-                  <p className="text-white font-bold font-grotesk text-sm">
-                    {t.successSubscribed}
-                  </p>
-                </motion.div>
-              ) : (
-                <form
-                  onSubmit={handleSubscribe}
-                  className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto"
-                >
-                  <div className="relative flex-grow">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={t.emailPlaceholder}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-sky-400/15 bg-slate-950/50 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/30 transition-all font-sans"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={subscribeStatus === "loading"}
-                    className="bg-sky-400 hover:bg-sky-500 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300 shadow-[0_0_15px_rgba(56,189,248,0.15)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    {subscribeStatus === "loading" ? "..." : t.btnSubscribe}
-                  </button>
-                </form>
-              )}
             </div>
+            <Link
+              href="/contact"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#0e324a] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#134261]"
+            >
+              Book a Call <ArrowRight size={15} aria-hidden />
+            </Link>
           </div>
+        </article>
 
-          {/* Related Articles Section */}
-          {relatedPosts.length > 0 && (
-            <div className="space-y-8">
-              <h3 className="text-white text-xl sm:text-2xl font-bold font-grotesk tracking-tight">
-                {t.recommendedTitle}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {relatedPosts.map((post) => (
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    key={post.id}
-                    className="block group"
-                  >
-                    <GlassCard className="flex flex-col h-full overflow-hidden">
-                      <div className="aspect-[16/10] overflow-hidden bg-slate-900/50">
-                        <img
-                          src={post.coverImage}
-                          alt={post.title[language]}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      </div>
-                      <div className="p-4 flex-grow flex flex-col justify-between">
-                        <h4 className="text-white text-sm font-bold font-grotesk tracking-tight line-clamp-2 leading-snug group-hover:text-sky-400 transition-colors">
-                          {post.title[language]}
-                        </h4>
-                        <span className="text-sky-400 text-[10px] font-bold uppercase tracking-wider mt-4 block">
-                          {post.category}
-                        </span>
-                      </div>
-                    </GlassCard>
-                  </Link>
-                ))}
-              </div>
+        {/* Related Articles */}
+        {relatedPosts.length > 0 && (
+          <section
+            className="mx-auto mt-20 max-w-5xl border-t px-6 pt-16 md:px-10"
+            style={{ borderColor: "var(--s-border)" }}
+          >
+            <h2
+              className="text-2xl font-semibold tracking-tight"
+              style={{
+                fontFamily: "var(--font-grotesk)",
+                color: "var(--s-text)",
+              }}
+            >
+              More articles
+            </h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              {relatedPosts.slice(0, 2).map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/blog/${post.slug}`}
+                  className="group overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--s-accent)]"
+                  style={{
+                    background: "var(--s-surface)",
+                    borderColor: "var(--s-border)",
+                  }}
+                >
+                  <div className="p-7">
+                    <p
+                      className="text-xs font-medium uppercase tracking-wider"
+                      style={{ color: "var(--s-accent)" }}
+                    >
+                      {post.category}
+                    </p>
+                    <h3
+                      className="mt-2 text-lg font-medium transition-colors group-hover:text-[var(--s-accent)]"
+                      style={{ color: "var(--s-text)" }}
+                    >
+                      {post.title[language]}
+                    </h3>
+                    <p
+                      className="mt-2 line-clamp-2 text-sm"
+                      style={{ color: "var(--s-text-2)" }}
+                    >
+                      {post.description[language]}
+                    </p>
+                  </div>
+                </Link>
+              ))}
             </div>
-          )}
-        </div>
-      </article>
+          </section>
+        )}
+      </main>
 
-      <Footer />
-    </main>
+      <StoryFooter />
+    </div>
   );
 }

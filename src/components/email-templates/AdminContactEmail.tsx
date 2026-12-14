@@ -3,6 +3,7 @@ import * as React from "react";
 interface AdminEmailProps {
   name: string;
   email: string;
+  phone?: string;
   projectType: string;
   budget: string;
   message: string;
@@ -11,6 +12,7 @@ interface AdminEmailProps {
 export const AdminEmailTemplate = ({
   name,
   email,
+  phone,
   projectType,
   budget,
   message,
@@ -128,6 +130,29 @@ export const AdminEmailTemplate = ({
                 {email}
               </td>
             </tr>
+            {phone && (
+              <tr>
+                <td
+                  style={{
+                    padding: "8px 0",
+                    fontSize: "14px",
+                    color: "#64748b",
+                  }}
+                >
+                  Phone
+                </td>
+                <td
+                  style={{
+                    padding: "8px 0",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                    color: "#0f172a",
+                  }}
+                >
+                  {phone}
+                </td>
+              </tr>
+            )}
           </table>
         </div>
 

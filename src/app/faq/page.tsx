@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, MessageCircleQuestion } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { StoryNav } from "@/components/story/StoryNav";
+import { StoryFooter } from "@/components/story/StoryFooter";
 
 const faqs = [
   {
@@ -69,131 +69,140 @@ const faqs = [
   },
 ];
 
-function FAQItem({
-  question,
-  answer,
-  isOpen,
-  onToggle,
-}: {
-  question: string;
-  answer: string;
-  isOpen: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="border-b border-slate-800/60 last:border-b-0">
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center justify-between py-5 text-left cursor-pointer group"
-      >
-        <span
-          className={`text-sm md:text-base font-medium transition-colors duration-200 pr-4 ${
-            isOpen ? "text-sky-400" : "text-slate-200 group-hover:text-white"
-          }`}
-        >
-          {question}
-        </span>
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.25 }}
-          className="shrink-0"
-        >
-          <ChevronDown
-            className={`w-4 h-4 transition-colors duration-200 ${
-              isOpen ? "text-sky-400" : "text-slate-500"
-            }`}
-          />
-        </motion.div>
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-            className="overflow-hidden"
-          >
-            <p className="text-sm text-slate-400 leading-relaxed pb-5 pr-8">
-              {answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 export default function FAQPage() {
-  const [openItems, setOpenItems] = useState<Record<string, boolean>>({});
-
-  const toggleItem = (key: string) => {
-    setOpenItems((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
+  const [openKey, setOpenKey] = useState<string | null>("General-0");
 
   return (
-    <div className="min-h-screen bg-[#050b14] text-slate-100 flex flex-col selection:bg-sky-500/20 selection:text-sky-400">
-      <Navbar />
+    <div className="story min-h-screen">
+      <StoryNav />
 
-      <main className="max-w-4xl mx-auto px-6 pt-32 pb-24 flex-grow w-full">
-        {/* Page Header */}
-        <header className="border-b border-slate-900 pb-10 mb-16 text-center flex flex-col items-center">
-          <p className="text-xs font-semibold tracking-widest uppercase text-sky-400 mb-3">
-            Support & Knowledge Base
+      {/* Compact Dark Hero */}
+      <section className="story-dark relative overflow-hidden bg-[#050B14] px-6 pt-36 pb-20 text-white md:px-10 md:pt-44 md:pb-24">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(55% 45% at 50% 25%, rgba(56,189,248,0.12), transparent 70%)",
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-4xl">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-300">
+            Support &amp; Knowledge Base
           </p>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white uppercase font-grotesk">
-            FAQ
-          </h1>
-          <p className="text-lg text-slate-400 font-light max-w-2xl leading-relaxed mt-4 mx-auto">
-            Answers to common questions about our services, processes, and
-            technology stack.
-          </p>
-        </header>
-
-        {/* FAQ Categories */}
-        <div className="space-y-12">
-          {faqs.map((category) => (
-            <section key={category.category}>
-              <div className="flex items-center gap-2.5 mb-6">
-                <MessageCircleQuestion className="w-4 h-4 text-sky-500" />
-                <h2 className="text-xs font-bold uppercase tracking-widest text-sky-400">
-                  {category.category}
-                </h2>
-              </div>
-
-              <div className="rounded-2xl border border-slate-800/60 bg-slate-900/10 px-6">
-                {category.items.map((item, idx) => {
-                  const key = `${category.category}-${idx}`;
-                  return (
-                    <FAQItem
-                      key={key}
-                      question={item.question}
-                      answer={item.answer}
-                      isOpen={!!openItems[key]}
-                      onToggle={() => toggleItem(key)}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        {/* CTA */}
-        <div className="mt-20 text-center border-t border-slate-900 pt-12">
-          <p className="text-slate-400 text-sm mb-4">
-            Couldn&apos;t find what you&apos;re looking for?
-          </p>
-          <a
-            href="/#contact"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+          <h1
+            className="mt-5 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]"
+            style={{ fontFamily: "var(--font-grotesk)" }}
           >
-            Get in Touch With Us →
-          </a>
+            Frequently asked questions
+          </h1>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Clear answers about how we scope, build, price, and support your
+            software.
+          </p>
+        </div>
+      </section>
+
+      {/* Light Theme FAQ Accordion */}
+      <main className="py-24 md:py-32" style={{ background: "var(--s-bg)" }}>
+        <div className="mx-auto max-w-4xl px-6 md:px-10">
+          <div className="space-y-14">
+            {faqs.map((group) => (
+              <section key={group.category}>
+                <h2
+                  className="text-xs font-medium uppercase tracking-[0.18em]"
+                  style={{ color: "var(--s-accent)" }}
+                >
+                  {group.category}
+                </h2>
+                <div
+                  className="mt-5 divide-y rounded-2xl border"
+                  style={{
+                    background: "var(--s-surface)",
+                    borderColor: "var(--s-border)",
+                  }}
+                >
+                  {group.items.map((item, idx) => {
+                    const key = `${group.category}-${idx}`;
+                    const isOpen = openKey === key;
+                    return (
+                      <div
+                        key={key}
+                        style={{ borderColor: "var(--s-border)" }}
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenKey(isOpen ? null : key)}
+                          className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-base font-medium transition-colors sm:px-8"
+                          style={{
+                            color: isOpen ? "var(--s-accent)" : "var(--s-text)",
+                          }}
+                        >
+                          <span>{item.question}</span>
+                          <ChevronDown
+                            size={18}
+                            aria-hidden
+                            className={`shrink-0 transition-transform duration-200 ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                            style={{ color: "var(--s-muted)" }}
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="px-6 pb-6 sm:px-8">
+                            <p
+                              className="text-sm leading-relaxed sm:text-base"
+                              style={{ color: "var(--s-text-2)" }}
+                            >
+                              {item.answer}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          <div
+            className="mt-20 flex flex-col items-start justify-between gap-6 rounded-2xl border p-8 md:flex-row md:items-center md:p-10"
+            style={{
+              background: "var(--s-surface)",
+              borderColor: "var(--s-border)",
+            }}
+          >
+            <div>
+              <h2
+                className="text-xl font-semibold tracking-tight sm:text-2xl"
+                style={{
+                  fontFamily: "var(--font-grotesk)",
+                  color: "var(--s-text)",
+                }}
+              >
+                Still have a question?
+              </h2>
+              <p
+                className="mt-1.5 text-sm sm:text-base"
+                style={{ color: "var(--s-text-2)" }}
+              >
+                Send us a message and we&apos;ll give you a straightforward
+                answer.
+              </p>
+            </div>
+            <Link
+              href="/contact"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#0e324a] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#134261]"
+            >
+              Contact Us <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
         </div>
       </main>
 
-      <Footer />
+      <StoryFooter />
     </div>
   );
 }

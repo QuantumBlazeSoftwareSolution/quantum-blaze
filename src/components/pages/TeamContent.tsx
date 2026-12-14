@@ -1,142 +1,175 @@
-"use client";
-
-import { useEffect } from "react";
-import { motion } from "framer-motion";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SectionLabel } from "@/components/ui/SectionLabel";
-import { useLenis } from "@/hooks/useLenis";
-import { FaLinkedin, FaEnvelope } from "react-icons/fa6";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { FaEnvelope, FaLinkedin } from "react-icons/fa6";
+import { StoryNav } from "@/components/story/StoryNav";
+import { StoryFooter } from "@/components/story/StoryFooter";
 import { type TeamMember } from "@/lib/data";
 
-function MinimalTeamCard({
-  member,
-  index,
-}: {
-  member: TeamMember;
-  index: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{
-        duration: 0.8,
-        delay: index * 0.1,
-        ease: [0.21, 0.45, 0.32, 0.9],
-      }}
-      className="group relative"
-    >
-      {/* Image Container */}
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-900/50">
-        {member.image && (
-          <motion.img
-            src={member.image}
-            alt={member.name}
-            className="w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-110"
-          />
-        )}
-
-        {/* Minimal Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050B14] via-[#050B14]/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 ease-in-out p-8 flex flex-col justify-end">
-          <p className="text-sm text-slate-300 leading-relaxed mb-6 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-100">
-            {member.bio}
-          </p>
-          <div className="flex items-center gap-4 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-150">
-            <a
-              href={member.linkedin || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sky-400 hover:text-white transition-colors"
-            >
-              <FaLinkedin size={20} />
-            </a>
-            <a
-              href={`mailto:${member.email}`}
-              className="text-sky-400 hover:text-white transition-colors"
-            >
-              <FaEnvelope size={20} />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Info Below Image */}
-      <div className="mt-6 space-y-1">
-        <h3 className="text-xl font-bold text-white tracking-tight">
-          {member.name}
-        </h3>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-sky-400/80">
-          {member.role}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
 export function TeamContent({ members }: { members: TeamMember[] }) {
-  useLenis();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  const people = members
+    .filter((m) => m.visibility !== false && m.image.startsWith("/"))
+    .sort((a, b) => a.orderNumber - b.orderNumber);
 
   return (
-    <main className="relative min-h-screen" style={{ background: "#050B14" }}>
-      <Navbar />
+    <div className="story min-h-screen">
+      <StoryNav />
 
-      <section className="relative pt-32 pb-24 overflow-hidden">
-        {/* Subtle background element */}
+      {/* Compact Dark Hero */}
+      <section className="story-dark relative overflow-hidden bg-[#050B14] px-6 pt-36 pb-20 text-white md:px-10 md:pt-44 md:pb-24">
         <div
-          className="absolute top-0 left-0 w-full h-[800px] pointer-events-none opacity-20"
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 50% -20%, #0ea5e9 0%, transparent 70%)",
-            filter: "blur(120px)",
+              "radial-gradient(55% 45% at 50% 25%, rgba(56,189,248,0.12), transparent 70%)",
           }}
         />
-
-        <div className="container-wide relative z-10">
-          <div className="mb-14">
-            <div className="max-w-4xl space-y-4">
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1, duration: 0.8 }}
-                className="text-white font-bold leading-[1.2]"
-                style={{
-                  fontSize: "clamp(2rem, 4vw, 2.75rem)",
-                  fontFamily: "var(--font-grotesk)",
-                }}
-              >
-                The Architects of{" "}
-                <span className="text-sky-400">Innovation.</span>
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.8 }}
-                className="text-sm md:text-base max-w-xl"
-                style={{ color: "var(--text-muted)", lineHeight: 1.6 }}
-              >
-                A collective of specialized engineers and designers united by a
-                rigorous engineering culture and a relentless pursuit of digital
-                excellence.
-              </motion.p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
-            {members.map((member, i) => (
-              <MinimalTeamCard key={member.id} member={member} index={i} />
-            ))}
-          </div>
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-300">
+            The Team
+          </p>
+          <h1
+            className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]"
+            style={{ fontFamily: "var(--font-grotesk)" }}
+          >
+            The people behind Quantum Blaze.
+          </h1>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            No account managers in the middle. You work directly with the
+            engineers and creators designing and shipping your product.
+          </p>
         </div>
       </section>
 
-      <Footer />
-    </main>
+      {/* Light Theme People Grid */}
+      <main className="py-24 md:py-32" style={{ background: "var(--s-bg)" }}>
+        <div className="mx-auto max-w-7xl px-6 md:px-10">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {people.map((member) => {
+              const hasLinkedIn = member.linkedin.startsWith("http");
+              return (
+                <article
+                  key={member.id}
+                  className="flex flex-col overflow-hidden rounded-2xl border"
+                  style={{
+                    background: "var(--s-surface)",
+                    borderColor: "var(--s-border)",
+                  }}
+                >
+                  <div
+                    className="relative aspect-[4/5] w-full overflow-hidden"
+                    style={{ background: "var(--s-surface-2)" }}
+                  >
+                    <Image
+                      src={member.image}
+                      alt={`Portrait of ${member.name}`}
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div>
+                      <h2
+                        className="text-lg font-semibold"
+                        style={{
+                          fontFamily: "var(--font-grotesk)",
+                          color: "var(--s-text)",
+                        }}
+                      >
+                        {member.name}
+                      </h2>
+                      <p
+                        className="mt-0.5 text-sm font-medium"
+                        style={{ color: "var(--s-accent)" }}
+                      >
+                        {member.role}
+                      </p>
+                      <p
+                        className="mt-3 text-sm leading-relaxed"
+                        style={{ color: "var(--s-text-2)" }}
+                      >
+                        {member.bio}
+                      </p>
+                    </div>
+
+                    <div
+                      className="mt-5 flex items-center gap-2 border-t pt-4"
+                      style={{ borderColor: "var(--s-border)" }}
+                    >
+                      {hasLinkedIn && (
+                        <a
+                          href={member.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${member.name} on LinkedIn`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:border-[var(--s-accent)] hover:text-[var(--s-accent)]"
+                          style={{
+                            borderColor: "var(--s-border)",
+                            color: "var(--s-text-2)",
+                          }}
+                        >
+                          <FaLinkedin size={15} />
+                        </a>
+                      )}
+                      {member.email && (
+                        <a
+                          href={`mailto:${member.email}`}
+                          aria-label={`Email ${member.name}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:border-[var(--s-accent)] hover:text-[var(--s-accent)]"
+                          style={{
+                            borderColor: "var(--s-border)",
+                            color: "var(--s-text-2)",
+                          }}
+                        >
+                          <FaEnvelope size={14} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Consultation CTA */}
+          <div
+            className="mt-20 flex flex-col items-start justify-between gap-6 rounded-2xl border p-8 md:flex-row md:items-center md:p-12"
+            style={{
+              background: "var(--s-surface)",
+              borderColor: "var(--s-border)",
+            }}
+          >
+            <div>
+              <h2
+                className="text-2xl font-semibold tracking-tight"
+                style={{
+                  fontFamily: "var(--font-grotesk)",
+                  color: "var(--s-text)",
+                }}
+              >
+                Want to work directly with our team?
+              </h2>
+              <p
+                className="mt-2 text-sm sm:text-base"
+                style={{ color: "var(--s-text-2)" }}
+              >
+                Book a free 20-minute discovery call to talk through your
+                project.
+              </p>
+            </div>
+            <Link
+              href="/contact"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#0e324a] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#134261]"
+            >
+              Book a Call <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </main>
+
+      <StoryFooter />
+    </div>
   );
 }
