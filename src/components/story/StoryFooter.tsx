@@ -48,19 +48,16 @@ export function StoryFooter() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-3"
+            className="inline-flex items-center"
             aria-label="Quantum Blaze home"
           >
             <Image
-              src="/original-logo.png"
-              alt=""
-              width={34}
-              height={34}
-              className="h-8 w-8 object-contain"
+              src="/images/Quantum-Blaze-with-Santa-Hat.png"
+              alt="Quantum Blaze"
+              width={260}
+              height={64}
+              className="h-12 w-auto object-contain sm:h-14"
             />
-            <span className="font-semibold" style={{ color: "var(--s-text)" }}>
-              Quantum Blaze
-            </span>
           </Link>
           <p
             className="mt-4 max-w-xs text-sm leading-relaxed"

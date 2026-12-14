@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 
@@ -22,7 +23,6 @@ const underlineClass =
   "relative inline-flex items-center gap-1.5 py-1.5 text-sm font-medium transition-colors hover:text-[var(--s-accent)] after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-full after:origin-left after:scale-x-0 after:bg-[var(--s-accent)] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100";
 
 export function StoryNav() {
-  const [pastHero, setPastHero] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -34,17 +34,6 @@ export function StoryNav() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const hero = document.getElementById("top");
-    if (!hero) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setPastHero(!entry.isIntersecting),
-      { rootMargin: "-80px 0px 0px 0px" }
-    );
-    io.observe(hero);
-    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -80,18 +69,18 @@ export function StoryNav() {
     };
   }, [open]);
 
-  const solid = scrolled || pastHero || open;
+  const solid = scrolled || open;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        pastHero ? "" : "story-dark"
-      } ${scrolled && !open ? "backdrop-blur-md" : ""}`}
+      className={`story-dark fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled && !open ? "backdrop-blur-md" : ""
+      }`}
       style={{
         background: open
           ? "var(--s-bg)"
           : solid
-            ? "color-mix(in srgb, var(--s-bg) 82%, transparent)"
+            ? "color-mix(in srgb, var(--s-bg) 88%, transparent)"
             : "transparent",
         borderBottom: "1px solid var(--s-border)",
       }}
@@ -105,12 +94,14 @@ export function StoryNav() {
           className="flex shrink-0 items-center"
           aria-label="Quantum Blaze home"
         >
-          <span
-            className="text-xl font-semibold tracking-tight"
-            style={{ color: "var(--s-text)" }}
-          >
-            Quantum Blaze
-          </span>
+          <Image
+            src="/images/Quantum-Blaze-with-Santa-Hat.png"
+            alt="Quantum Blaze"
+            width={260}
+            height={64}
+            priority
+            className="h-12 w-auto object-contain sm:h-14"
+          />
         </Link>
 
         <ul className="hidden items-center gap-8 lg:flex">

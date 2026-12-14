@@ -9,7 +9,7 @@ export function StoryVoice() {
 
   return (
     <section
-      className="py-28 md:py-36"
+      className="story-dark py-28 md:py-36"
       style={{ background: "var(--s-bg)" }}
       aria-label="Client testimonial"
     >
