@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Space_Grotesk, Inter, Geist } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-grotesk",
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -87,18 +78,29 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(
-        spaceGrotesk.variable,
-        inter.variable,
-        "font-sans",
-        geist.variable
-      )}
+      className={cn(inter.variable, "font-sans")}
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+        />
         <link rel="canonical" href="https://quantumblaze.lk" />
         <meta name="theme-color" content="#020c1b" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script
+          // Keep post-hero sections consistently in light theme.
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.dataset.theme="light";`,
+          }}
+        />
       </head>
       <body className="antialiased">
         <ScrollToTop />

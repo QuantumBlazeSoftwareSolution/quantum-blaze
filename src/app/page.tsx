@@ -1,47 +1,43 @@
-import { Footer } from "@/components/layout/Footer";
-import { Hero } from "@/components/sections/Hero";
-import { About } from "@/components/sections/About";
-import { Services } from "@/components/sections/Services";
-import { Industries } from "@/components/sections/Industries";
-import { Projects } from "@/components/sections/Projects";
-import { Process } from "@/components/sections/Process";
-import { TechStack } from "@/components/sections/TechStack";
-import { Team } from "@/components/sections/Team";
-import { Contact } from "@/components/sections/Contact";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { HeroBanner } from "@/components/ui/hero-banner";
-import { team as members, projects } from "@/lib/data";
+import { StoryNav } from "@/components/story/StoryNav";
+import { StoryHero } from "@/components/story/StoryHero";
+import { StoryProblem } from "@/components/story/StoryProblem";
+import { StoryWork } from "@/components/story/StoryWork";
+import { StoryVoice } from "@/components/story/StoryVoice";
+import { StoryServices } from "@/components/story/StoryServices";
+import { StoryProcess } from "@/components/story/StoryProcess";
+import { StoryTeam } from "@/components/story/StoryTeam";
+import { StoryContact } from "@/components/story/StoryContact";
+import { StoryFooter } from "@/components/story/StoryFooter";
+import { Snowfall } from "@/components/snowfall";
 
+/**
+ * 2027 story-led homepage:
+ * dark hook → the problem → proof (work) → client voice → services
+ * → process → people → contact.
+ */
 export default function Home() {
-  const activeProjects = projects.filter((project) => project.active);
-
-  const latestProjects = [...activeProjects]
-    .sort(
-      (a, b) =>
-        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-    )
-    .slice(0, 3);
-
   return (
-    <SmoothScrollProvider>
-      <main className="relative">
-        <HeroBanner />
-        <Hero />
-        <About />
-        <Services />
-        <Industries />
-        <Projects projects={latestProjects} />
-        <Process />
-
-        <TechStack />
-
-        {process.env.NEXT_PUBLIC_TEAM_SECTION === "true" && (
-          <Team members={members} />
-        )}
-        <Contact />
-
-        <Footer />
+    <div className="story min-h-screen">
+      <Snowfall />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:px-4 focus:py-2"
+        style={{ background: "var(--s-accent)", color: "var(--s-accent-ink)" }}
+      >
+        Skip to content
+      </a>
+      <StoryNav />
+      <main id="main">
+        <StoryHero />
+        <StoryProblem />
+        <StoryWork />
+        <StoryVoice />
+        <StoryServices />
+        <StoryProcess />
+        <StoryTeam />
+        <StoryContact />
       </main>
-    </SmoothScrollProvider>
+      <StoryFooter />
+    </div>
   );
 }
