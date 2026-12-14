@@ -75,7 +75,7 @@ export function Snowfall({ enabled = true, count = 65 }: SnowfallProps) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-40"
+      className="pointer-events-none fixed inset-0 z-[60]"
     />
   );
 }

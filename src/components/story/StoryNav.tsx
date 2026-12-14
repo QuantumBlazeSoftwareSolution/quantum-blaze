@@ -5,10 +5,10 @@ import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/projects" },
   { label: "Process", href: "/#process" },
-  { label: "Team", href: "/#team" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Team", href: "/team" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const serviceLinks = [
@@ -23,11 +23,12 @@ const underlineClass =
   "relative inline-flex items-center gap-1.5 py-1.5 text-sm font-medium transition-colors hover:text-[var(--s-accent)] after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-full after:origin-left after:scale-x-0 after:bg-[var(--s-accent)] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100";
 
 export function StoryNav() {
+  const dropdownRef = useRef<HTMLLIElement>(null);
+
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const dropdownRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -69,8 +70,6 @@ export function StoryNav() {
     };
   }, [open]);
 
-  const solid = scrolled || open;
-
   return (
     <header
       className={`story-dark fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
@@ -78,9 +77,9 @@ export function StoryNav() {
       }`}
       style={{
         background: open
-          ? "var(--s-bg)"
-          : solid
-            ? "color-mix(in srgb, var(--s-bg) 88%, transparent)"
+          ? "#050B14"
+          : scrolled
+            ? "rgba(5, 11, 20, 0.88)"
             : "transparent",
         borderBottom: "1px solid var(--s-border)",
       }}
@@ -106,13 +105,13 @@ export function StoryNav() {
 
         <ul className="hidden items-center gap-8 lg:flex">
           <li>
-            <a
+            <Link
               href={navLinks[0].href}
               className={underlineClass}
               style={{ color: "var(--s-text-2)" }}
             >
               {navLinks[0].label}
-            </a>
+            </Link>
           </li>
 
           <li
@@ -146,11 +145,8 @@ export function StoryNav() {
             {servicesOpen && (
               <div className="absolute left-0 top-full pt-3">
                 <div
-                  className="w-64 rounded-xl border p-2 shadow-xl"
-                  style={{
-                    background: "var(--s-bg)",
-                    borderColor: "var(--s-border)",
-                  }}
+                  className="w-64 rounded-xl border bg-[#050B14] p-2 shadow-xl"
+                  style={{ borderColor: "var(--s-border)" }}
                 >
                   <ul role="menu" aria-label="Services">
                     {serviceLinks.map((service) => (
@@ -174,13 +170,13 @@ export function StoryNav() {
 
           {navLinks.slice(1).map((l) => (
             <li key={l.href}>
-              <a
+              <Link
                 href={l.href}
                 className={underlineClass}
                 style={{ color: "var(--s-text-2)" }}
               >
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -203,19 +199,18 @@ export function StoryNav() {
       {open && (
         <div
           id="mobile-menu"
-          className="mx-auto h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto px-6 pb-10 pt-6 lg:hidden"
-          style={{ background: "var(--s-bg)" }}
+          className="mx-auto h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto bg-[#050B14] px-6 pb-10 pt-6 lg:hidden"
         >
           <ul className="flex flex-col">
             <li>
-              <a
+              <Link
                 href={navLinks[0].href}
                 onClick={() => setOpen(false)}
                 className="block border-b py-5 text-2xl font-medium"
                 style={{ borderColor: "var(--s-border)", color: "var(--s-text)" }}
               >
                 {navLinks[0].label}
-              </a>
+              </Link>
             </li>
 
             <li className="border-b" style={{ borderColor: "var(--s-border)" }}>
@@ -255,14 +250,14 @@ export function StoryNav() {
 
             {navLinks.slice(1).map((l) => (
               <li key={l.href}>
-                <a
+                <Link
                   href={l.href}
                   onClick={() => setOpen(false)}
                   className="block border-b py-5 text-2xl font-medium"
                   style={{ borderColor: "var(--s-border)", color: "var(--s-text)" }}
                 >
                   {l.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
