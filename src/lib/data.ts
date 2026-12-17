@@ -119,8 +119,6 @@ export const techStack = [
   { name: "Vercel", category: "Hosting" },
 ];
 
-export { type TeamMember, team, fullTeam } from "./team";
-
 // ─── Stats ───────────────────────────────────────────────────────────────────
 export const stats = [
   { value: "50+", label: "Projects Delivered" },

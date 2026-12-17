@@ -5,7 +5,6 @@ import { StoryWork } from "@/components/story/StoryWork";
 import { StoryVoice } from "@/components/story/StoryVoice";
 import { StoryServices } from "@/components/story/StoryServices";
 import { StoryProcess } from "@/components/story/StoryProcess";
-import { StoryTeam } from "@/components/story/StoryTeam";
 import { StoryContact } from "@/components/story/StoryContact";
 import { StoryFooter } from "@/components/story/StoryFooter";
 
@@ -32,7 +31,6 @@ export default function Home() {
         <StoryVoice />
         <StoryServices />
         <StoryProcess />
-        <StoryTeam />
         <StoryContact />
       </main>
       <StoryFooter />

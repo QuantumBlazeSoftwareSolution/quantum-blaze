@@ -7,7 +7,6 @@ import { ChevronDown, Menu, X } from "lucide-react";
 const navLinks = [
   { label: "Work", href: "/projects" },
   { label: "Process", href: "/#process" },
-  { label: "Team", href: "/team" },
   { label: "Contact", href: "/contact" },
 ];
 

@@ -8,7 +8,6 @@ import {
   Paintbrush,
   Database,
   Mail,
-  User,
   Search,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -112,16 +111,6 @@ export function CommandPalette() {
             >
               <Mail className="w-4 h-4 mr-3" />
               Contact Us
-            </Command.Item>
-            <Command.Item
-              onSelect={() => {
-                router.push("/#team");
-                setOpen(false);
-              }}
-              className="flex items-center px-3 py-3 rounded-md text-sm text-slate-200 hover:bg-sky-500/10 hover:text-sky-400 cursor-pointer transition-colors"
-            >
-              <User className="w-4 h-4 mr-3" />
-              Meet the Team
             </Command.Item>
           </Command.Group>
         </Command.List>
